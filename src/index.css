@@ -1,0 +1,187 @@
+/* ═══════════════════════════════════════════════════════════
+   J.A.R.V.I.S. GLOBAL DESIGN SYSTEM
+   Stark Industries — Iron Man HUD Interface
+   ═══════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700;900&display=swap');
+
+/* ── CSS Variables ─────────────────────────────────────────── */
+:root {
+  --hud-bg: #000000;
+  --hud-primary: #00C8FF;
+  --hud-primary-dim: #00C8FF55;
+  --hud-primary-glow: #00C8FF88;
+  --hud-secondary: #003B5C;
+  --hud-accent: #FF6B00;
+  --hud-danger: #FF2D55;
+  --hud-success: #00FF88;
+  --hud-text: #C8E8FF;
+  --hud-text-dim: #4A7A99;
+  --hud-panel-bg: rgba(0, 20, 40, 0.6);
+  --hud-panel-border: rgba(0, 200, 255, 0.25);
+  --hud-glass: rgba(0, 56, 100, 0.15);
+  --hud-font: 'JetBrains Mono', 'Courier New', monospace;
+  --hud-display-font: 'Orbitron', 'JetBrains Mono', monospace;
+  --glow-sm: 0 0 8px var(--hud-primary-glow);
+  --glow-md: 0 0 20px var(--hud-primary-glow), 0 0 40px var(--hud-primary-dim);
+  --glow-lg: 0 0 40px var(--hud-primary-glow), 0 0 80px var(--hud-primary-dim), 0 0 120px rgba(0, 200, 255, 0.1);
+}
+
+/* ── Reset ─────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body, #root { height: 100%; overflow: hidden; }
+
+body {
+  background: var(--hud-bg);
+  color: var(--hud-text);
+  font-family: var(--hud-font);
+  font-size: 13px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Scrollbar ─────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--hud-primary-dim); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: var(--hud-primary); }
+
+/* ── Scanline Overlay ──────────────────────────────────────── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 200, 255, 0.018) 2px,
+    rgba(0, 200, 255, 0.018) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ── Vignette ──────────────────────────────────────────────── */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.7) 100%);
+  pointer-events: none;
+  z-index: 9998;
+}
+
+/* ── Glass Panel ───────────────────────────────────────────── */
+.hud-panel {
+  background: var(--hud-panel-bg);
+  border: 1px solid var(--hud-panel-border);
+  border-radius: 8px;
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  box-shadow: 0 4px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(0,200,255,0.1);
+}
+
+/* ── Glow Text ─────────────────────────────────────────────── */
+.hud-glow { color: var(--hud-primary); text-shadow: var(--glow-sm); }
+.hud-glow-md { color: var(--hud-primary); text-shadow: var(--glow-md); }
+
+/* ── Progress Bar ──────────────────────────────────────────── */
+.hud-progress {
+  height: 4px;
+  background: rgba(0,200,255,0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.hud-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--hud-secondary), var(--hud-primary));
+  border-radius: 2px;
+  box-shadow: 0 0 8px var(--hud-primary-glow);
+  transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Animations ────────────────────────────────────────────── */
+@keyframes hud-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes hud-spin-cw {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes hud-spin-ccw {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes hud-flicker {
+  0%, 100% { opacity: 1; }
+  92% { opacity: 1; }
+  93% { opacity: 0.4; }
+  94% { opacity: 1; }
+  96% { opacity: 0.7; }
+  97% { opacity: 1; }
+}
+
+@keyframes hud-scan-line {
+  0% { top: -2px; }
+  100% { top: 100%; }
+}
+
+@keyframes data-stream {
+  0% { background-position: 0 0; }
+  100% { background-position: 0 100%; }
+}
+
+@keyframes glow-breathe {
+  0%, 100% { box-shadow: var(--glow-sm); }
+  50% { box-shadow: var(--glow-md); }
+}
+
+@keyframes slide-in-right {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes slide-in-left {
+  from { transform: translateX(-100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes fade-up {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* ── Corner Brackets for panels ────────────────────────────── */
+.hud-corner {
+  position: relative;
+}
+.hud-corner::before, .hud-corner::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: var(--hud-primary);
+  border-style: solid;
+  opacity: 0.6;
+}
+.hud-corner::before {
+  top: 0; left: 0;
+  border-width: 1px 0 0 1px;
+}
+.hud-corner::after {
+  bottom: 0; right: 0;
+  border-width: 0 1px 1px 0;
+}
+
+/* ── Utility ───────────────────────────────────────────────── */
+.font-display { font-family: var(--hud-display-font); }
+.text-primary { color: var(--hud-primary); }
+.text-dim { color: var(--hud-text-dim); }
+.text-danger { color: var(--hud-danger); }
+.text-success { color: var(--hud-success); }
+.text-accent { color: var(--hud-accent); }
